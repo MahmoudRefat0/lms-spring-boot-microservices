@@ -1,0 +1,4 @@
+# Deployed server.
+logging:
+  level:
+    com.route: INFO

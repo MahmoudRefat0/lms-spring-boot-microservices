@@ -1,0 +1,10 @@
+# Settings shared by all profiles.
+spring:
+  application:
+    name: assistant-service
+  profiles:
+    # Overridden on the server by the SPRING_PROFILES_ACTIVE environment variable.
+    active: dev
+
+server:
+  port: 8081
