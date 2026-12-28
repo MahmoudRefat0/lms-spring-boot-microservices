@@ -1,0 +1,35 @@
+# Local infrastructure for Route LMS.
+# The two Spring Boot services are added here later.
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    environment:
+      # Password of the SYS and SYSTEM admin users.
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Set ORACLE_PASSWORD in .env}
+      # Application user, created inside FREEPDB1 on the first start only.
+      APP_USER: ${DB_USERNAME:?Set DB_USERNAME in .env}
+      APP_USER_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      # Host port 1522, because 1521 may be used by a local Oracle installation.
+      - "127.0.0.1:1522:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  oracle-data:
