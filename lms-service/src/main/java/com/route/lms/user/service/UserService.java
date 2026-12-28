@@ -37,4 +37,11 @@ public class UserService {
         user.setRole(role);
         return UserResponse.from(userRepository.save(user));
     }
+
+    @Transactional(readOnly = true)
+    public UserResponse getUser(Long id) {
+        return userRepository.findById(id)
+                .map(UserResponse::from)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "User not found"));
+    }
 }

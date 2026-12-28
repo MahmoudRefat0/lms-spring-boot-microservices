@@ -1,0 +1,4 @@
+# Test-only values. They override the main application.yml during tests.
+app:
+  jwt:
+    secret: test-only-secret-that-is-long-enough-for-hmac
