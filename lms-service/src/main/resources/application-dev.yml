@@ -6,6 +6,11 @@ spring:
       - optional:file:.env[.properties]
       - optional:file:../.env[.properties]
 
+app:
+  seed:
+    # Password of every sample user. Used only by the dev profile.
+    password: Password123
+
 logging:
   level:
     com.route: DEBUG
