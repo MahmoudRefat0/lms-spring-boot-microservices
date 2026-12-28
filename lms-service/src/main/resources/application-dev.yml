@@ -1,4 +1,13 @@
 # Local development.
+spring:
+  config:
+    # Read the .env file from the repository root when running outside Docker.
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+
 logging:
   level:
     com.route: DEBUG
+    # Print the SQL that Hibernate runs.
+    org.hibernate.SQL: DEBUG

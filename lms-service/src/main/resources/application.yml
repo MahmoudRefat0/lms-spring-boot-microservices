@@ -5,6 +5,27 @@ spring:
   profiles:
     # Overridden on the server by the SPRING_PROFILES_ACTIVE environment variable.
     active: dev
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  sql:
+    init:
+      # Run schema.sql at startup. The script is safe to run again.
+      mode: always
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Hibernate only checks that the tables match the entities.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          # Store every timestamp in UTC.
+          time_zone: UTC
+        type:
+          # Map Instant to TIMESTAMP, as defined in schema.sql.
+          preferred_instant_jdbc_type: TIMESTAMP
 
 server:
   port: 8080
