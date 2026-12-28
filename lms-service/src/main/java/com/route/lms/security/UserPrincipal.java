@@ -28,6 +28,10 @@ public class UserPrincipal implements UserDetails {
         return new UserPrincipal(user.getId(), user.getEmail(), user.getPassword(), user.getRole());
     }
 
+    public boolean isAdmin() {
+        return role == Role.ADMIN;
+    }
+
     @Override
     public String getUsername() {
         return email;

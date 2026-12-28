@@ -59,7 +59,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 request.getRequestURI(), null);
     }
 
-    // A request body failed @Valid.
+    // A request body or query parameters failed @Valid.
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
                                                                   HttpHeaders headers,
@@ -67,7 +67,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                                                                   WebRequest request) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
-                .forEach(error -> fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+                .forEach(error -> fieldErrors.putIfAbsent(error.getField(),
+                        // A binding failure means the text could not be converted, for example level=ABC.
+                        error.isBindingFailure() ? "has an invalid value" : error.getDefaultMessage()));
         return build(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", "Some fields are not valid",
                 pathOf(request), fieldErrors);
     }
