@@ -1,5 +1,5 @@
-# Local infrastructure for Route LMS.
-# The two Spring Boot services are added here later.
+# The whole Route LMS system: docker compose up
+# All secrets come from the .env file. See .env.example.
 services:
   oracle:
     image: gvenzl/oracle-free:23-slim
@@ -20,6 +20,7 @@ services:
       timeout: 5s
       retries: 30
       start_period: 60s
+    restart: unless-stopped
 
   redis:
     image: redis:7-alpine
@@ -30,6 +31,48 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
+    restart: unless-stopped
+
+  lms-service:
+    build: ./lms-service
+    environment:
+      # dev loads sample data. The deployed server uses prod.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      # Inside the Docker network a service is reached by its name, on its own port.
+      DB_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:3000}
+      ASSISTANT_URL: http://assistant-service:8081
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Set INTERNAL_API_KEY in .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    ports:
+      - "8080:8080"
+    # assistant-service is not listed: the LMS works without it.
+    depends_on:
+      oracle:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 768m
+
+  assistant-service:
+    build: ./assistant-service
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+      AI_PROVIDER: ${AI_PROVIDER:-google-genai}
+      AI_API_KEY: ${AI_API_KEY:?Set AI_API_KEY in .env}
+      AI_MODEL: ${AI_MODEL:-gemini-3.5-flash-lite}
+    ports:
+      # Only this machine can open it. lms-service uses the Docker network.
+      - "127.0.0.1:8081:8081"
+    restart: unless-stopped
+    mem_limit: 512m
 
 volumes:
   oracle-data:
