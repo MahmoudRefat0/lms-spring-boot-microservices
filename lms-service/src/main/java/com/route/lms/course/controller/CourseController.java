@@ -1,6 +1,7 @@
 package com.route.lms.course.controller;
 
 import com.route.lms.common.dto.PageResponse;
+import com.route.lms.course.dto.CourseDetailsResponse;
 import com.route.lms.course.dto.CourseRequest;
 import com.route.lms.course.dto.CourseResponse;
 import com.route.lms.course.dto.CourseSearchRequest;
@@ -37,6 +38,11 @@ public class CourseController {
     @GetMapping
     public PageResponse<CourseSummary> search(@Valid @ParameterObject CourseSearchRequest request) {
         return courseService.search(request);
+    }
+
+    @GetMapping("/{id}")
+    public CourseDetailsResponse getDetails(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal user) {
+        return courseService.getDetails(id, user);
     }
 
     @PostMapping

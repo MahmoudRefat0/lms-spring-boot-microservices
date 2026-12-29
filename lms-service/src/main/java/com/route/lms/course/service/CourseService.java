@@ -2,6 +2,7 @@ package com.route.lms.course.service;
 
 import com.route.lms.common.dto.PageResponse;
 import com.route.lms.common.error.ApiException;
+import com.route.lms.course.dto.CourseDetailsResponse;
 import com.route.lms.course.dto.CourseRequest;
 import com.route.lms.course.dto.CourseResponse;
 import com.route.lms.course.dto.CourseSearchRequest;
@@ -120,6 +121,19 @@ public class CourseService {
         return PageResponse.from(courseRepository.findAll(where, page), CourseSummary::from);
     }
 
+    @Transactional(readOnly = true)
+    public CourseDetailsResponse getDetails(Long id, UserPrincipal user) {
+        CourseDetailsResponse course = courseRepository.findWithDetailsById(id)
+                .map(CourseDetailsResponse::from)
+                .orElseThrow(this::courseNotFound);
+        // A draft is visible only to its instructor and to admins. For anyone else it does not exist.
+        boolean canSeeDraft = user.isAdmin() || course.instructorId().equals(user.getId());
+        if (course.status() == CourseStatus.DRAFT && !canSeeDraft) {
+            throw courseNotFound();
+        }
+        return course;
+    }
+
     private Sort sortOf(String sort) {
         // The id makes the order stable when two courses have the same value.
         return "title".equals(sort) ? Sort.by("title", "id") : Sort.by("createdAt", "id").descending();
@@ -185,8 +199,11 @@ public class CourseService {
     }
 
     private Course findCourse(Long id) {
-        return courseRepository.findById(id)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "COURSE_NOT_FOUND", "Course not found"));
+        return courseRepository.findById(id).orElseThrow(this::courseNotFound);
+    }
+
+    private ApiException courseNotFound() {
+        return new ApiException(HttpStatus.NOT_FOUND, "COURSE_NOT_FOUND", "Course not found");
     }
 
     private ApiException titleExists() {
