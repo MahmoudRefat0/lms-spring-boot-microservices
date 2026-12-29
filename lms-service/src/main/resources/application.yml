@@ -46,3 +46,12 @@ app:
   cors:
     # The only frontend that may call this API from a browser.
     allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:3000}
+  assistant:
+    url: ${ASSISTANT_URL:http://localhost:8081}
+    # Shared secret between the two services.
+    internal-key: ${INTERNAL_API_KEY}
+    # Longest wait for one call to assistant-service.
+    timeout: 20s
+    questions-per-hour: 10
+    # Feedback drafts requested at the same time.
+    parallel-calls: 5

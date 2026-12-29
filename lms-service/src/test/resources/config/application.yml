@@ -8,3 +8,5 @@ spring:
 app:
   jwt:
     secret: test-only-secret-that-is-long-enough-for-hmac
+  assistant:
+    internal-key: test-only-internal-key
