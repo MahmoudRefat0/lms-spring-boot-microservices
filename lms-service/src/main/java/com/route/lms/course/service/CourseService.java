@@ -26,7 +26,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -194,12 +193,9 @@ public class CourseService {
         return course;
     }
 
-    // Ownership check: the role alone is not enough.
     private Course findOwned(Long id, UserPrincipal user) {
         Course course = findCourse(id);
-        if (!user.isAdmin() && !course.getInstructor().getId().equals(user.getId())) {
-            throw new AccessDeniedException("Not the instructor of this course");
-        }
+        CourseAccess.requireInstructorOrAdmin(course, user);
         return course;
     }
 
