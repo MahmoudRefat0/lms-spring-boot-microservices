@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -37,6 +38,9 @@ public abstract class ApiTest {
 
     protected static final String JAVA = "Java Fundamentals";
     protected static final String SPRING = "Spring Boot Essentials";
+
+    protected static final String PAST = "2026-01-01T00:00:00Z";
+    protected static final String FUTURE = "2099-01-01T00:00:00Z";
 
     @Autowired
     protected MockMvc mockMvc;
@@ -90,6 +94,23 @@ public abstract class ApiTest {
 
     protected ResultActions enroll(int cohort, String email) throws Exception {
         return send(post("/api/v1/cohorts/{id}/enrollments", cohort), email);
+    }
+
+    protected ResultActions postAssignment(int cohort, String dueAt, String policy, String penalty, String email)
+            throws Exception {
+        return send(post("/api/v1/cohorts/{id}/assignments", cohort), email, """
+                {"title": "Homework", "description": "Write a class", "maxScore": 100, "dueAt": "%s",
+                 "latePolicy": "%s", "penaltyPercent": %s}""".formatted(dueAt, policy, penalty));
+    }
+
+    protected ResultActions submit(int assignment, String email) throws Exception {
+        return send(post("/api/v1/assignments/{id}/submissions", assignment), email, """
+                {"content": "https://github.com/example/homework"}""");
+    }
+
+    protected ResultActions grade(int submission, String score, String email) throws Exception {
+        return send(put("/api/v1/submissions/{id}/grade", submission), email, """
+                {"score": %s, "feedback": "Good work"}""".formatted(score));
     }
 
     protected void expectConflict(ResultActions response, String code) throws Exception {

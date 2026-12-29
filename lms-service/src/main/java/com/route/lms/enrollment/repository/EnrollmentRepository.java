@@ -18,6 +18,8 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     boolean existsByStudentIdAndCohortIdAndStatus(Long studentId, Long cohortId, EnrollmentStatus status);
 
+    boolean existsByStudentIdAndCohortIdAndStatusNot(Long studentId, Long cohortId, EnrollmentStatus status);
+
     boolean existsByStudentIdAndCohortCourseIdAndStatus(Long studentId, Long courseId, EnrollmentStatus status);
 
     // Uses the index on (cohort_id, status).
@@ -25,6 +27,12 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     @EntityGraph(attributePaths = "student")
     Page<Enrollment> findByCohortId(Long cohortId, Pageable pageable);
+
+    @EntityGraph(attributePaths = "student")
+    List<Enrollment> findByCohortIdAndStatus(Long cohortId, EnrollmentStatus status);
+
+    @EntityGraph(attributePaths = "student")
+    List<Enrollment> findByCohortIdAndFinalGradeIsNotNull(Long cohortId);
 
     // Counts the lessons in the same query, so the list does not need extra queries per enrollment.
     @Query("""

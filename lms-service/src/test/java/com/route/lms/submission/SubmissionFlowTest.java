@@ -6,15 +6,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.ResultActions;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class SubmissionFlowTest extends ApiTest {
-
-    private static final String PAST = "2026-01-01T00:00:00Z";
-    private static final String FUTURE = "2099-01-01T00:00:00Z";
 
     private int cohort;
 
@@ -102,19 +97,7 @@ class SubmissionFlowTest extends ApiTest {
     }
 
     private ResultActions postAssignment(String dueAt, String policy, String penalty, String email) throws Exception {
-        return send(post("/api/v1/cohorts/{id}/assignments", cohort), email, """
-                {"title": "Homework", "description": "Write a class", "maxScore": 100, "dueAt": "%s",
-                 "latePolicy": "%s", "penaltyPercent": %s}""".formatted(dueAt, policy, penalty));
-    }
-
-    private ResultActions submit(int assignment, String email) throws Exception {
-        return send(post("/api/v1/assignments/{id}/submissions", assignment), email, """
-                {"content": "https://github.com/example/homework"}""");
-    }
-
-    private ResultActions grade(int submission, String score, String email) throws Exception {
-        return send(put("/api/v1/submissions/{id}/grade", submission), email, """
-                {"score": %s, "feedback": "Good work"}""".formatted(score));
+        return postAssignment(cohort, dueAt, policy, penalty, email);
     }
 
     private ResultActions view(int submission, String email) throws Exception {
