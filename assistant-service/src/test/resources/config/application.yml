@@ -1,0 +1,11 @@
+# Test-only values. The tests never call a real AI provider.
+spring:
+  ai:
+    model:
+      chat: google-genai
+    google:
+      genai:
+        api-key: test-only-key
+
+app:
+  internal-api-key: test-only-internal-key

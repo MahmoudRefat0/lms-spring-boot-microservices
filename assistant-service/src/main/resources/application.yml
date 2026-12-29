@@ -5,6 +5,37 @@ spring:
   profiles:
     # Overridden on the server by the SPRING_PROFILES_ACTIVE environment variable.
     active: dev
+  mvc:
+    problemdetails:
+      enabled: true
+  ai:
+    model:
+      # The AI provider: google-genai or ollama.
+      chat: ${AI_PROVIDER:google-genai}
+      # Only chat is used.
+      embedding: none
+    google:
+      genai:
+        api-key: ${AI_API_KEY:}
+        chat:
+          options:
+            model: ${AI_MODEL:gemini-3.5-flash-lite}
+            # Less thinking gives faster answers. Works with Gemini 3 and later only.
+            thinking-level: LOW
+    ollama:
+      base-url: ${OLLAMA_URL:http://localhost:11434}
+      chat:
+        options:
+          model: ${AI_MODEL:llama3.2}
+    retry:
+      # The Gemini client already retries once. Retrying here too would multiply the calls.
+      max-attempts: 1
 
 server:
   port: 8081
+
+app:
+  # Shorter than the 20 seconds that lms-service waits.
+  ai-timeout: 15s
+  # Shared secret. Only lms-service knows it.
+  internal-api-key: ${INTERNAL_API_KEY}
