@@ -61,12 +61,7 @@ public class EnrollmentService {
     // The row stays with status WITHDRAWN. Only ACTIVE rows take a seat, so the seat is free again.
     @Transactional
     public void withdraw(Long enrollmentId, Long studentId) {
-        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ENROLLMENT_NOT_FOUND",
-                        "Enrollment not found"));
-        if (!enrollment.getStudent().getId().equals(studentId)) {
-            throw new AccessDeniedException("Not the student of this enrollment");
-        }
+        Enrollment enrollment = findOwn(enrollmentId, studentId);
         if (enrollment.getCohort().getStatus() == CohortStatus.COMPLETED) {
             throw new ApiException(HttpStatus.CONFLICT, "COHORT_COMPLETED", "The cohort is already completed");
         }
@@ -86,6 +81,18 @@ public class EnrollmentService {
         CourseAccess.requireInstructorOrAdmin(findCohort(cohortId).getCourse(), user);
         PageRequest page = PageRequest.of(query.page(), query.size(), Sort.by("student.fullName", "id"));
         return PageResponse.from(enrollmentRepository.findByCohortId(cohortId, page), RosterEntry::from);
+    }
+
+    // For other services: call it inside their transaction. It returns the entity, so never return it from a controller.
+    @Transactional(readOnly = true)
+    public Enrollment findOwn(Long enrollmentId, Long studentId) {
+        Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "ENROLLMENT_NOT_FOUND",
+                        "Enrollment not found"));
+        if (!enrollment.getStudent().getId().equals(studentId)) {
+            throw new AccessDeniedException("Not the student of this enrollment");
+        }
+        return enrollment;
     }
 
     private void requireOpen(Cohort cohort) {

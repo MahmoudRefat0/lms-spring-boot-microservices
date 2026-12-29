@@ -8,15 +8,11 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class EnrollmentFlowTest extends ApiTest {
 
-    private static final String JAVA = "Java Fundamentals";
-    private static final String SPRING = "Spring Boot Essentials";
     private static final String DRAFT = "Docker for Developers";
 
     @Test
@@ -82,30 +78,5 @@ class EnrollmentFlowTest extends ApiTest {
                 .andExpect(jsonPath("$.totalPages").value(2));
         send(get(roster, cohort), KARIM).andExpect(status().isForbidden());
         send(get(roster, cohort), AHMED).andExpect(status().isForbidden());
-    }
-
-    private int openCohort(String course, int capacity) throws Exception {
-        return idOf(postCohort(course, "2027-02-01", "2027-03-01", capacity, ADMIN)
-                .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("OPEN")));
-    }
-
-    private ResultActions postCohort(String course, String start, String end, int capacity, String email)
-            throws Exception {
-        return send(post("/api/v1/admin/cohorts"), email, """
-                {"courseId": %d, "name": "Test cohort", "startDate": "%s", "endDate": "%s", "capacity": %d}"""
-                .formatted(courseId(course), start, end, capacity));
-    }
-
-    private ResultActions changeStatus(int cohort, String status) throws Exception {
-        return send(patch("/api/v1/admin/cohorts/{id}/status", cohort), ADMIN, """
-                {"status": "%s"}""".formatted(status));
-    }
-
-    private ResultActions enroll(int cohort, String email) throws Exception {
-        return send(post("/api/v1/cohorts/{id}/enrollments", cohort), email);
-    }
-
-    private void expectConflict(ResultActions response, String code) throws Exception {
-        response.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value(code));
     }
 }

@@ -15,6 +15,10 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Base class of tests that call the API against the real database, with the users of DevDataSeeder.
@@ -30,6 +34,9 @@ public abstract class ApiTest {
     protected static final String KARIM = "karim@route.dev";
     protected static final String AHMED = "ahmed@route.dev";
     protected static final String SARA = "sara@route.dev";
+
+    protected static final String JAVA = "Java Fundamentals";
+    protected static final String SPRING = "Spring Boot Essentials";
 
     @Autowired
     protected MockMvc mockMvc;
@@ -62,5 +69,30 @@ public abstract class ApiTest {
                 .map(Course::getId)
                 .findFirst()
                 .orElseThrow();
+    }
+
+    protected int openCohort(String course, int capacity) throws Exception {
+        return idOf(postCohort(course, "2027-02-01", "2027-03-01", capacity, ADMIN)
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("OPEN")));
+    }
+
+    protected ResultActions postCohort(String course, String start, String end, int capacity, String email)
+            throws Exception {
+        return send(post("/api/v1/admin/cohorts"), email, """
+                {"courseId": %d, "name": "Test cohort", "startDate": "%s", "endDate": "%s", "capacity": %d}"""
+                .formatted(courseId(course), start, end, capacity));
+    }
+
+    protected ResultActions changeStatus(int cohort, String status) throws Exception {
+        return send(patch("/api/v1/admin/cohorts/{id}/status", cohort), ADMIN, """
+                {"status": "%s"}""".formatted(status));
+    }
+
+    protected ResultActions enroll(int cohort, String email) throws Exception {
+        return send(post("/api/v1/cohorts/{id}/enrollments", cohort), email);
+    }
+
+    protected void expectConflict(ResultActions response, String code) throws Exception {
+        response.andExpect(status().isConflict()).andExpect(jsonPath("$.code").value(code));
     }
 }
