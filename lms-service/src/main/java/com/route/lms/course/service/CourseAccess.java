@@ -12,9 +12,19 @@ public final class CourseAccess {
     private CourseAccess() {
     }
 
-    public static void requireInstructorOrAdmin(Course course, UserPrincipal user) {
-        if (!user.isAdmin() && !course.getInstructor().getId().equals(user.getId())) {
+    public static boolean isInstructor(Course course, UserPrincipal user) {
+        return course.getInstructor().getId().equals(user.getId());
+    }
+
+    public static void requireInstructor(Course course, UserPrincipal user) {
+        if (!isInstructor(course, user)) {
             throw new AccessDeniedException("Not the instructor of this course");
+        }
+    }
+
+    public static void requireInstructorOrAdmin(Course course, UserPrincipal user) {
+        if (!user.isAdmin()) {
+            requireInstructor(course, user);
         }
     }
 }
