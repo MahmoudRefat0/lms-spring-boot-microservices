@@ -39,6 +39,10 @@ server:
 app:
   # Service methods that take longer than this are logged.
   slow-service-threshold: 500ms
+  # The first admin. Skipped when empty or when an admin already exists.
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
   jwt:
     secret: ${JWT_SECRET}
     access-token-ttl: 15m
