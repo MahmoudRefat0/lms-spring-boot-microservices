@@ -1,5 +1,6 @@
 package com.route.lms.course;
 
+import com.route.lms.config.CacheConfig;
 import com.route.lms.course.entity.Course;
 import com.route.lms.course.repository.CourseRepository;
 import com.route.lms.security.UserPrincipal;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.cache.CacheManager;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,12 +50,16 @@ class CourseDetailsTest {
     @Autowired
     private EntityManagerFactory entityManagerFactory;
 
+    @Autowired
+    private CacheManager cacheManager;
+
     @Test
     void loadsCourseWithTagsAndLessonsInOneQuery() throws Exception {
         Long id = idOf("Spring Boot Essentials");
         UserPrincipal student = userOf("ahmed@route.dev");
         // Forget everything loaded so far, so that the request really goes to the database.
         entityManager.clear();
+        cacheManager.getCache(CacheConfig.COURSES).evictIfPresent(id);
         Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         statistics.setStatisticsEnabled(true);
         statistics.clear();

@@ -9,6 +9,12 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      # Give up quickly when Redis is down. The default is 60 seconds.
+      timeout: 2s
+      connect-timeout: 2s
   sql:
     init:
       # Run schema.sql at startup. The script is safe to run again.

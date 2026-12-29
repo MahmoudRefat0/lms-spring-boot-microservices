@@ -2,6 +2,7 @@ package com.route.lms.course.service;
 
 import com.route.lms.common.dto.PageResponse;
 import com.route.lms.common.error.ApiException;
+import com.route.lms.config.CacheConfig;
 import com.route.lms.course.dto.CourseDetailsResponse;
 import com.route.lms.course.dto.CourseRequest;
 import com.route.lms.course.dto.CourseResponse;
@@ -20,6 +21,7 @@ import com.route.lms.course.repository.TagRepository;
 import com.route.lms.security.UserPrincipal;
 import com.route.lms.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -42,6 +44,7 @@ public class CourseService {
     private final LessonRepository lessonRepository;
     private final TagRepository tagRepository;
     private final UserRepository userRepository;
+    private final CourseDetailsReader courseDetailsReader;
 
     @Transactional
     public CourseResponse create(CourseRequest request, UserPrincipal user) {
@@ -55,6 +58,7 @@ public class CourseService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.COURSES, key = "#id")
     public CourseResponse update(Long id, CourseRequest request, UserPrincipal user) {
         Course course = findEditable(id, user);
         if (courseRepository.existsByTitleAndIdNot(request.title(), id)) {
@@ -65,6 +69,7 @@ public class CourseService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.COURSES, key = "#courseId")
     public LessonResponse addLesson(Long courseId, LessonRequest request, UserPrincipal user) {
         Course course = findEditable(courseId, user);
         if (lessonRepository.existsByCourseIdAndOrderIndex(courseId, request.orderIndex())) {
@@ -81,6 +86,7 @@ public class CourseService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.COURSES, key = "#id")
     public CourseResponse publish(Long id, UserPrincipal user) {
         Course course = findOwned(id, user);
         if (course.getStatus() != CourseStatus.DRAFT) {
@@ -95,6 +101,7 @@ public class CourseService {
     }
 
     @Transactional
+    @CacheEvict(cacheNames = CacheConfig.COURSES, key = "#id")
     public CourseResponse archive(Long id, UserPrincipal user) {
         Course course = findOwned(id, user);
         if (course.getStatus() != CourseStatus.PUBLISHED) {
@@ -121,11 +128,9 @@ public class CourseService {
         return PageResponse.from(courseRepository.findAll(where, page), CourseSummary::from);
     }
 
-    @Transactional(readOnly = true)
+    // The access check runs on every call, also when the course comes from the cache.
     public CourseDetailsResponse getDetails(Long id, UserPrincipal user) {
-        CourseDetailsResponse course = courseRepository.findWithDetailsById(id)
-                .map(CourseDetailsResponse::from)
-                .orElseThrow(this::courseNotFound);
+        CourseDetailsResponse course = courseDetailsReader.read(id);
         // A draft is visible only to its instructor and to admins. For anyone else it does not exist.
         boolean canSeeDraft = user.isAdmin() || course.instructorId().equals(user.getId());
         if (course.status() == CourseStatus.DRAFT && !canSeeDraft) {

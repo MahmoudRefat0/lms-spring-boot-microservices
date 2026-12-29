@@ -1,4 +1,10 @@
 # Test-only values. They override the main application.yml during tests.
+spring:
+  data:
+    redis:
+      # Keeps test entries away from the entries of the running application.
+      database: 1
+
 app:
   jwt:
     secret: test-only-secret-that-is-long-enough-for-hmac
