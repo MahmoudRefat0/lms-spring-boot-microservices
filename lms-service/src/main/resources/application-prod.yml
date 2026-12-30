@@ -1,4 +1,9 @@
 # Deployed server.
+server:
+  # The server is behind an HTTPS proxy. Read the public address from the X-Forwarded headers,
+  # so Swagger UI calls the public URL and not http://localhost.
+  forward-headers-strategy: framework
+
 logging:
   level:
     com.route: INFO
